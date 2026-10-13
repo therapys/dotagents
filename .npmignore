@@ -1,0 +1,9 @@
+# Private skills are excluded by skills/.npmignore because files includes skills/.
+.DS_Store
+node_modules/
+*.log
+.memory/
+auth.json
+*auth*.json
+models-store.json
+sessions/

@@ -1,0 +1,7 @@
+{
+  "name": "dotagents-agent-sessions",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.29.0" }
+}

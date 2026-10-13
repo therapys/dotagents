@@ -1,79 +1,49 @@
 ---
 name: frontend
-description: "Design and implement distinctive, production-ready frontend interfaces with strong aesthetic direction. Use when asked to create or restyle web pages, components, or applications (HTML/CSS/JS, React, Vue, etc.)."
+description: "Build and polish production-ready frontend interfaces using Emil Kowalski's design-engineering approach. Use when creating or restyling web pages, components, or apps; reviewing UI polish; adding or fixing animations and transitions; choosing UI primitives; improving mobile touch behavior; or stress-testing layouts with real-world data. Covers HTML/CSS/JS, React, Vue, and other web frameworks."
 ---
 
-# Frontend Design Skill
+# Frontend Design Engineering
 
-Ship real, working frontend code with a memorable, intentional aesthetic — not mood boards. Every visual choice should be rooted in purpose and context: **design thinking + execution**.
+Build interfaces that feel right: purposeful motion, responsive controls, good defaults, and invisible correctness. This replaces the previous aesthetic-first frontend guidance with Emil Kowalski's approach. The code is the deliverable, not a mood board.
 
-## When to Use
+## Load the right guidance
 
-- Create a new web page, landing page, dashboard, or app UI
-- Design or redesign frontend components or screens
-- Improve typography, layout, color, motion, or overall visual polish
-- Convert a concept or brief into a high-fidelity, coded interface
+Paths are relative to this skill's directory, not the project's working directory.
 
-## Inputs to Gather (or Assume)
+1. **Always read [Design Engineering](references/emil-design-eng/SKILL.md)** before building, polishing, or reviewing UI. It defines the philosophy, motion decisions, component details, and Before/After/Why review table.
+2. Load additional guides when relevant:
 
-Before coding, identify:
-- **Purpose & audience** — what problem does this UI solve? Who uses it?
-- **Brand/voice** — reference brands, tone, visual inspiration?
-- **Technical constraints** — framework, library, CSS strategy, accessibility, performance
-- **Content constraints** — required copy, assets, data, features
+| Task | Read |
+| --- | --- |
+| Build an animation, transition, or gesture | [Animate](references/animate/SKILL.md); its [RECIPES.md](references/animate/RECIPES.md) for matching components |
+| Choose accessible primitives or a frontend dependency | [Pick UI Library](references/pick-ui-library/SKILL.md) |
+| Mobile layouts, touch, safe areas, viewport, keyboard, PWA | [Mobile Native](references/mobile-native/SKILL.md) |
+| Stress-test realistic edge cases | [Break UI](references/break-ui/SKILL.md) and its [CATALOG.md](references/break-ui/CATALOG.md) |
+| Animation performance triage | [Performance Cheatsheet](references/performance-cheatsheet.md) |
 
-If not provided, ask **2–4 targeted questions** or state reasonable assumptions in a short preface.
+These are bundled reference guides, not independently installed slash commands. References to `emil-design-eng`, `animate`, `mobile-native`, `pick-ui-library`, or `break-ui` mean the local guides above. Other upstream skills mentioned in those guides are not bundled: do not claim to invoke them. For a motion review or audit, use the Design Engineering checklist and Animate's rules; for other missing workflows, say what's unavailable if it matters.
 
-## Design Thinking (Required)
+The upstream "Initial Response" blocks and invocation metadata are for standalone skills. Here, follow the user's concrete request immediately; do not insert a canned introduction or wait for another question. The library guide may be read as a reference without a separate explicit invocation.
 
-Commit to a **single, bold aesthetic direction**; name it and execute it consistently. E.g. brutalist/raw/utilitarian, editorial/magazine/typographic, luxury/refined/minimal, retro-futuristic/cyber/neon, art-deco/geometric/ornamental, handcrafted/organic/textured.
+## Workflow
 
-**Avoid generic AI aesthetics** — no default fonts, color schemes, or stock layouts.
+1. Inspect the existing UI, framework, dependencies, tokens, and project conventions. Identify audience, task, content, states, and constraints. Ask one focused question at a time only where a missing decision materially changes the implementation.
+2. Preserve established visual identity and use existing tokens. Do not replace fonts, palettes, layout, or dependencies merely to look different. If a project has additional local design-system guidance, read it and treat its brand-specific layout, typography, surface, and motion rules as authoritative.
+3. Choose accessible primitives before hand-rolling dialogs, menus, toasts, or focus management. Reuse installed equivalents; do not churn libraries without a request. Apply React-specific recommendations only in React projects.
+4. Gate every animation by frequency and purpose before choosing tool, properties, easing, duration, interruption, and exit. No motion is a valid result. Use the cheapest tool that fits; ship reduced-motion behavior and touch-safe hover gating with it.
+5. Implement working, semantic, responsive code. Cover loading, empty, error, disabled, and populated states as applicable. Preserve labels, contrast, visible keyboard focus, focus restoration, and keyboard operation.
+6. Verify with available checks and browser tooling. Check narrow and wide layouts, supported themes, realistic content, rapid interruption, keyboard input, and reduced motion. Mobile emulation is not hardware verification. Say plainly which checks you could not run.
 
-Before writing code, define the system:
-1. **Visual direction** — one sentence describing the vibe
-2. **Differentiator** — what makes this UI memorable?
-3. **Typography** — display + body fonts, scale, weight, casing
-4. **Color** — dominant, accent, neutral; as CSS variables
-5. **Layout** — grid rhythm, spacing scale, hierarchy plan
-6. **Motion** — 1–2 meaningful interaction moments
+## Application guardrails
 
-If the user wants code only, skip the explanation but still follow this internally.
+- Use pointer-down for immediate visual feedback, not for committing actions. Keep semantic button/link activation so keyboard users work and pointer users can cancel a press.
+- Reduced motion must actually disable existing movement and transform transitions, not merely add a fade beside them. Preserve essential state changes and feedback.
+- Prefer transform/opacity for motion, but do not assume every CSS/WAAPI animation or clip-path is compositor-accelerated. Verify in the target browser; treat blur and layout animation as measured exceptions, not defaults.
+- Stress-test with plausible or schema-backed values. A dev-only fixture toggle must never ship to production. In a requested audit, report design tradeoffs before fixing; in a requested implementation, address unambiguous bugs within scope.
 
-## Implementation Principles
+## Output
 
-- **Working code** — HTML/CSS/JS or framework code that runs as-is
-- **Semantic & accessible** — headings, labels, focus states, keyboard nav
-- **Responsive** — fluid layouts, breakpoints, responsive typography
-- **Tokenized styling** — CSS variables for colors, spacing, radii, shadows
-- **Modern layout** — prefer CSS Grid/Flex, avoid brittle positioning hacks
+Ship code in the project's files and summarize changes, checks, and any unverified behavior briefly. For UI reviews, use an actual **Before / After / Why** markdown table. For a dedicated worst-case audit, use Break UI's findings format. Do not claim visual or device verification you did not perform.
 
-## Aesthetic Guidelines
-
-- **Typography** — defines the voice; use a distinct display font + refined body font with clear hierarchy (size, weight, spacing, casing). Avoid default fonts (Inter, Roboto, Arial, system stacks).
-- **Color & theme** — commit to a palette with a strong point-of-view; use contrast intentionally and check legibility. Avoid timid, overused gradients (e.g. purple-to-pink on white).
-- **Composition & layout** — encourage asymmetry, scale contrast, overlap, grid breaks; use negative space deliberately (or controlled density if maximalist); build rhythm through spacing and alignment.
-- **Detail & atmosphere** — add texture/depth when it serves the concept (noise, grain, subtle patterns); shadows/glows and unique borders/masks/clip-paths only when purposeful.
-- **Motion & interaction** — sparing but meaningful; favor one standout interaction over many tiny ones; honor `prefers-reduced-motion`.
-
-## Avoid
-
-- Cookie-cutter hero + 3 card layouts
-- Generic gradients and default fonts
-- Unmotivated decorative elements
-- Overly flat, characterless component libraries
-
-## Deliverables
-
-- Full code with file names or component boundaries
-- Easy customization via CSS variables or config objects
-- Needed assets as inline SVGs or generative CSS patterns
-
-## Quality Checklist (Self-validate)
-
-- Aesthetic direction unmistakable; typography intentional and expressive
-- Layout/spacing consistent and purposeful; color cohesive and legible
-- Interactions enhance without clutter
-- Code runs as provided and is production-ready
-
-**Remember:** a design is only as strong as its commitment. Choose a direction and execute it relentlessly.
+Source and adaptation notes: [UPSTREAM.md](UPSTREAM.md).

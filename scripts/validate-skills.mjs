@@ -4,6 +4,7 @@
 // missing or mismatched field silently breaks discovery. This catches that in CI and locally.
 // No dependencies; Node >= 18.  Exit 0 = all good, 1 = at least one error.
 import fs from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -55,11 +56,18 @@ function main() {
     console.error(`${c.r}✗ no skills/ directory at ${SKILLS_DIR}${c.x}`)
     process.exit(1)
   }
-  const dirs = fs
-    .readdirSync(SKILLS_DIR, { withFileTypes: true })
+  const candidates = fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .sort()
+  // Local-only skills and account-synced containers aren't public skill entries.
+  const ignored = spawnSync('git', ['check-ignore', '--', ...candidates.map((name) => `skills/${name}/`)], { cwd: ROOT, encoding: 'utf8' })
+  if (ignored.error || ![0, 1].includes(ignored.status)) {
+    console.error('Could not determine ignored skill directories; run validation from a git checkout.')
+    process.exit(1)
+  }
+  const excluded = new Set(ignored.stdout.trim().split('\n'))
+  const dirs = candidates.filter((name) => !excluded.has(`skills/${name}/`))
 
   const errors = []
   const warnings = []

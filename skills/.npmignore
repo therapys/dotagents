@@ -1,0 +1,6 @@
+# Root package.json explicitly includes skills/, overriding root ignore rules.
+# Nested exclusions prevent local-only materials from entering npm packages.
+bilt*/
+verify-tracking/
+sheet-design-system/
+synced/

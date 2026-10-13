@@ -30,18 +30,30 @@ to install from a fork.
 > `node_modules`). Puppeteer fetches Chromium via a `postinstall` script; if npm blocks it,
 > run `npm install-scripts approve puppeteer` in that dir or set `PUPPETEER_EXECUTABLE_PATH`.
 
+## Interactive agent orchestration
+
+The [`agent-sessions` MCP server](mcp/agent-sessions/README.md) lets pi **and** Claude Code
+launch pi/Claude workers in visible splits of the current tmux window, inspect output and
+reports, send follow-ups, interrupt, and close sessions. Workers keep their normal
+permissions and survive orchestrator disconnections. See its setup guide to enable it.
+
 ## Skills
 
 Each skill is a folder under `skills/` with a `SKILL.md`. Both tools load it by its
-frontmatter description.
+frontmatter description. Private project skills and account-synced vendor materials stay
+local: `.gitignore` excludes them from Git, and nested `.npmignore` files exclude them
+from packages. Validation checks only non-ignored skills.
 
 - `commit` — write a Conventional Commit for staged changes
 - `ship` — dirty tree → branch, commit, push, open PR
 - `autonomous-maintainer` — set up a product, then loop on verified, logged improvements
 - `fix-ci` — find failing PR checks, read logs, apply fixes
 - `get-pr-comments` — fetch and summarize review comments on the active PR
+- `grill-me` / `grilling` — interview and stress-test a plan before writing a spec ([Matt Pocock’s skills](https://github.com/mattpocock/skills))
 - `thermo-nuclear-code-quality-review` — strict maintainability audit
-- `frontend` — design production-ready UIs with aesthetic direction
+- `frontend` — build and polish UIs with [Emil Kowalski’s design engineering](https://github.com/emilkowalski/skills), motion, mobile, and edge-case guidance
+- `hairline-create` — draw interactive isometric SVG figures as self-contained HTML ([Hairline](https://hairline.lucasmarkes.com/))
+- `image-generation` — generate and download images through your signed-in ChatGPT browser (subscription; no API key)
 - `extract-design-system` — reverse-engineer a project's design into a reusable design skill
 - `flesch-kincaid-proofreader` — score and simplify prose to a target reading grade
 - `update-agents-md` — generate or refresh a repo's `AGENTS.md`
@@ -61,6 +73,7 @@ system and use the pi extensions and agents below.
 ```
 skills/         Shared skills (SKILL.md + frontmatter). Used by BOTH tools.
 scripts/        Repo tooling (skill validator run by CI).
+mcp/            Shared MCP servers: interactive tmux agent sessions.
 pi/
   extensions/   pi lifecycle extensions (.ts): md-log, quiz, ask-user-question, visual-tools
   agents/       pi subagent definitions: researcher, svg-maker, mermaid-maker

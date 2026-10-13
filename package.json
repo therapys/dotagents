@@ -41,6 +41,7 @@
     "pi/",
     "claude/",
     "scripts/",
+    "mcp/",
     "README.md",
     "LICENSE"
   ]

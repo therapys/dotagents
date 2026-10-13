@@ -17,5 +17,9 @@ models-store.json
 sessions/
 
 # Private, project-specific skills — kept local, never published
+skills/bilt*/
 skills/verify-tracking/
 skills/sheet-design-system/
+
+# Account-synced vendor materials — not licensed for redistribution
+skills/synced/

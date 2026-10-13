@@ -1,0 +1,2 @@
+# Server dependencies are installed locally, not vendored into dotagents.
+**/node_modules/
