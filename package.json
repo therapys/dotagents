@@ -28,7 +28,7 @@
     "dotagents": "bin/dotagents.mjs"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node scripts/run-tests.mjs",
     "validate": "node scripts/validate-skills.mjs",
     "check": "npm run validate && npm test"
   },

@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { liveSkills, syncSkills } from './skills.mjs'
 
 const HOME = os.homedir()
 const XDG = process.env.XDG_CONFIG_HOME || path.join(HOME, '.config')
@@ -23,8 +24,8 @@ const REPO_URL = process.env.DOTAGENTS_REPO || 'https://github.com/therapys/dota
 
 // [ path inside repo, live path a tool reads, tool base dir that must exist to link ]
 const LINKS = [
-  ['skills', path.join(HOME, '.claude', 'skills'), path.join(HOME, '.claude')],
-  ['skills', path.join(HOME, '.pi', 'agent', 'skills'), path.join(HOME, '.pi')],
+  [liveSkills, path.join(HOME, '.claude', 'skills'), path.join(HOME, '.claude')],
+  [liveSkills, path.join(HOME, '.pi', 'agent', 'skills'), path.join(HOME, '.pi')],
   ['pi/extensions', path.join(HOME, '.pi', 'agent', 'extensions'), path.join(HOME, '.pi')],
   ['pi/agents', path.join(HOME, '.pi', 'agent', 'agents'), path.join(HOME, '.pi')],
 ]
@@ -60,12 +61,17 @@ function linkOne(sub, live, guard) {
   if (!fs.existsSync(target)) return warn(`skip ${label} (missing ${sub} in repo)`)
   fs.mkdirSync(path.dirname(live), { recursive: true })
   const st = lstat(live)
-  if (st && st.isSymbolicLink()) {
-    if (resolveLink(live) === path.resolve(target)) return info(`already linked ${label}`)
-    fs.unlinkSync(live) // stale/foreign-in-repo symlink; replace
+  const current = resolveLink(live)
+  if (current === target) return info(`already linked ${label}`)
+  if (sub === liveSkills && current === path.join(REPO_DIR, 'skills')) {
+    // Replace the old whole-tree link, not its target or its original backup.
+    const next = `${live}.dotagents-${process.pid}`
+    fs.symlinkSync(target, next)
+    fs.renameSync(next, live)
+    return ok(`migrated ${label} → ${tilde(target)}`)
   } else if (st) {
     let bak = `${live}.pre-dotagents`
-    if (fs.existsSync(bak)) bak = `${bak}.${Date.now()}`
+    if (lstat(bak)) bak = `${bak}.${Date.now()}`
     fs.renameSync(live, bak)
     warn(`backed up existing ${label} → ${tilde(bak)}`)
   }
@@ -87,7 +93,7 @@ function unlinkOne(live) {
     info(`nothing at ${label}`)
   }
   // Restore the pre-install original if we took one.
-  if (fs.existsSync(bak)) { fs.renameSync(bak, live); ok(`restored ${label} from ${tilde(bak)}`) }
+  if (lstat(bak)) { fs.renameSync(bak, live); ok(`restored ${label} from ${tilde(bak)}`) }
   else info(`no backup for ${label} — nothing to restore`)
 }
 
@@ -96,7 +102,7 @@ const uniqueLives = () => [...new Map(LINKS.map(([, live]) => [live, live])).val
 // Every dir under the repo that holds a package.json (excluding the repo root and node_modules).
 function packageDirs() {
   const found = []
-  const skip = new Set(['node_modules', '.git'])
+  const skip = new Set(['node_modules', '.git', liveSkills, 'skills'])
   const walk = (dir) => {
     if (fs.existsSync(path.join(dir, 'package.json')) && path.resolve(dir) !== path.resolve(REPO_DIR)) found.push(dir)
     let entries
@@ -125,9 +131,20 @@ function npmInstalls() {
   }
 }
 
+function refreshLinks(installing) {
+  const old = path.join(REPO_DIR, 'skills')
+  const current = path.join(REPO_DIR, liveSkills)
+  const links = installing ? LINKS : LINKS.filter(([sub, live]) =>
+    sub === liveSkills && [old, current].includes(resolveLink(live)))
+  if (links.length === 0) return
+  const legacy = links.some(([sub, live]) => sub === liveSkills && resolveLink(live) === old)
+  syncSkills(REPO_DIR, { legacy, flags: process.argv.slice(3) })
+  for (const args of links) linkOne(...args)
+}
+
 function install() {
   ensureRepo()
-  for (const [sub, live, guard] of LINKS) linkOne(sub, live, guard)
+  refreshLinks(true)
   if (!process.argv.includes('--skip-npm')) npmInstalls()
   console.log()
   info('Plugins & hooks are not symlinked — see claude/setup.md to finish Claude Code wiring.')
@@ -148,6 +165,7 @@ function update() {
   catch (e) { die(`pull failed: ${(e.stderr?.toString() || e.message).trim()}`) }
   const after = git(['rev-parse', '--short', 'HEAD'], REPO_DIR)
   ok(before === after ? `already up to date (${after})` : `updated ${before} → ${after}`)
+  refreshLinks(false)
   if (before !== after && !process.argv.includes('--skip-npm')) npmInstalls()
 }
 
@@ -176,9 +194,13 @@ const HELP = `dotagents — shared skills/hooks/extensions for Claude Code + pi
 Usage: npx github:therapys/dotagents <command> [dir] [flags]
 
   install [dir] [--skip-npm]  clone into <dir>, symlink into ~/.claude and ~/.pi, npm-install extension deps
-  update  [--skip-npm]        git pull, then npm-install extension deps if anything changed
+  update  [--skip-npm]        git pull, refresh managed skills and install changed deps
   uninstall [--purge]         remove the symlinks (restore backups); --purge also deletes the clone
   status                      show repo + symlink state
+
+Skill options for install/update (remembered in the clone):
+  --with-misc                 include occasional tools (kept on legacy upgrades)
+  --with-in-progress          include experimental skills
 
 Repo dir defaults to ~/.config/dotagents ($XDG_CONFIG_HOME/dotagents); override with [dir], --dir <path>, or $DOTAGENTS_DIR.
 Existing real dirs are backed up to <path>.pre-dotagents before linking.

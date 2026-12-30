@@ -17,11 +17,13 @@ There are no runtime dependencies — everything runs on Node 18+ out of the box
 
 ## Adding a skill
 
-A skill is one folder under `skills/` with a `SKILL.md` file. Both tools load it by its
-frontmatter, so the frontmatter is the contract.
+Create a skill in `skills/<bucket>/<name>/`. Use `engineering`, `design`, or
+`productivity` for everyday skills, `misc` for occasional tools, `in-progress` for
+experiments, and `deprecated` for retired work. Keep personal skills in the ignored
+`skills/private/` directory. Never add synced account data to a public bucket.
 
 ```
-skills/
+skills/engineering/
   your-skill-name/
     SKILL.md          # required — name + description frontmatter, then the guide
     scripts/          # optional — deterministic helpers the skill calls
@@ -42,7 +44,16 @@ description: One or two sentences. Say what it does AND when to use it — this 
 The actual guide goes here…
 ```
 
+Link the skill's `SKILL.md` in its bucket README. For the three everyday buckets,
+also link it in the root README. Put explicit-only skills (those with
+`disable-model-invocation: true`) under User-invoked, and all others under
+Model-invoked. Run `install` again
+to refresh skill links after adding, renaming or moving a skill.
+
 Rules the validator enforces (`npm run validate`):
+
+- Names are unique across buckets; bundled references aren't separate skills.
+- Public skills are in a known bucket with the required README links.
 
 - `name` matches the folder name and is `kebab-case`.
 - `description` is present and at least 20 characters.
@@ -58,6 +69,7 @@ Tips for a skill that gets used:
   [SECURITY.md](SECURITY.md). Private, project-specific skills stay local via `.gitignore`.
 - **Prefer deterministic scripts** for counting, parsing, or validating; leave judgment to
   the model. The `flesch-kincaid-proofreader` skill is a good template — a script plus tests.
+  Name tests `*.test.mjs` so `npm test` discovers them without following generated links.
 
 ## Before you open a PR
 

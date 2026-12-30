@@ -6,8 +6,9 @@ that touch email, calendars, files, and analytics. Please treat it accordingly.
 
 ## What this repo does and does not touch
 
-- The installer only creates symlinks and runs `npm install` inside extension folders. It
-  backs up any real directory it would replace to `*.pre-dotagents` and restores it on
+- The installer builds `.linked-skills/` (symlinks and optional bucket markers), links
+  the tool directories and runs `npm install` for extensions and MCP servers. It
+  backs up existing directories to `*.pre-dotagents` and restores them on
   `uninstall`. See [`bin/dotagents.mjs`](bin/dotagents.mjs).
 - Secrets and per-machine state are **never** meant to live here. `auth.json`,
   `*auth*.json`, `models-store.json`, and `sessions/` are gitignored, and CI runs a

@@ -39,7 +39,7 @@ new aesthetic) — here the aesthetic already exists and your job is to codify i
    the radius scale, how sections are separated, the one signature move. Aim for **6–9
    load-bearing rules**, each citing real class/token names. A dump of every variable is not
    a design system.
-4. **Write the skill.** Create `skills/<name>-design/SKILL.md` following the skeleton below,
+4. **Write the skill.** Create `skills/private/<name>-design/SKILL.md` following the skeleton below,
    named after the product or aesthetic. Put copy-paste token values and 2–4 **real** code
    snippets from the app in a sibling `REFERENCE.md` if they run long; keep `SKILL.md` dense.
 5. **Validate and dogfood.** Run `npm run check`, then apply the new skill to restyle one
@@ -84,7 +84,6 @@ the next agent a lookup.
 - **Rules over inventory.** 6–9 constraints that carry the look beat a wall of variables.
 - **Portability.** An extracted design skill is usually product-specific (brand colors,
   product name, private aesthetic). Keep it **local** unless it's genuinely generic and meant
-  to be shared — add `skills/<name>-design/` to `.gitignore` so brand-specific design skills
-  never publish by accident. Strip any secret, internal URL, or machine-specific path from
-  the output.
+  to be shared. `skills/private/` is excluded from Git and npm packages. Strip any secret,
+  internal URL, or machine-specific path from the output.
 - Leave committing to the `commit` / `ship` skills.
