@@ -109,6 +109,35 @@ test('collisions fail without overwriting existing skills or foreign links', t =
   assert.equal(fs.readlinkSync(`${pi}/other`), 'external')
 })
 
+test('single-agent pilot is opt-in and resolves its supporting files in both flat views', t => {
+  const { home, repo, claude, pi, git, agent } = fixture(t)
+  git(home, 'init', '-q', repo)
+  const explicit = ['grill-with-docs', 'to-spec', 'to-tickets', 'implement']
+  const pilot = [...explicit, 'domain-modeling']
+  const sources = [...pilot.map(name => `in-progress/${name}`), 'productivity/grilling', 'engineering/tdd', 'engineering/interrogate']
+  for (const source of sources) {
+    fs.cpSync(path.join(root, 'skills', source), path.join(repo, 'skills', source), { recursive: true })
+  }
+  agent('install')
+  for (const name of pilot) assert.ok(!fs.existsSync(path.join(pi, name)))
+  agent('install', '--with-in-progress')
+  for (const live of [claude, pi]) {
+    for (const source of sources) {
+      const name = path.basename(source)
+      const file = fs.realpathSync(path.join(live, name, 'SKILL.md'))
+      const text = fs.readFileSync(file, 'utf8')
+      const frontmatter = text.split('---')[1]
+      assert.equal(/^disable-model-invocation: true$/m.test(frontmatter), explicit.includes(name), name)
+      // Links inside the Markdown templates resolve in the target project instead.
+      const instructions = text.replace(/```[\s\S]*?```/g, '')
+      for (const [, ref] of instructions.matchAll(/\]\(((?:\.\.\/|\.\/)?[\w./-]+\.md)\)/g)) {
+        assert.ok(fs.existsSync(path.resolve(path.dirname(file), ref)), `${source}: ${ref}`)
+      }
+    }
+    assert.ok(fs.existsSync(path.join(live, 'to-tickets/scripts/check-tickets.mjs')))
+  }
+})
+
 test('all public skill links in indexes and sibling instructions resolve', () => {
   const indexes = ['README.md', ...buckets.map(bucket => `skills/${bucket}/README.md`)]
   for (const index of [...indexes, 'skills/engineering/fix/SKILL.md', 'skills/productivity/grill-me/SKILL.md']) {
