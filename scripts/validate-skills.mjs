@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buckets, checkNames, inventory, promoted } from '../bin/skills.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SKILLS_DIR = path.join(ROOT, 'skills')
@@ -56,25 +57,28 @@ function main() {
     console.error(`${c.r}✗ no skills/ directory at ${SKILLS_DIR}${c.x}`)
     process.exit(1)
   }
-  const candidates = fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name)
-    .sort()
-  // Local-only skills and account-synced containers aren't public skill entries.
-  const ignored = spawnSync('git', ['check-ignore', '--', ...candidates.map((name) => `skills/${name}/`)], { cwd: ROOT, encoding: 'utf8' })
-  if (ignored.error || ![0, 1].includes(ignored.status)) {
-    console.error('Could not determine ignored skill directories; run validation from a git checkout.')
-    process.exit(1)
-  }
-  const excluded = new Set(ignored.stdout.trim().split('\n'))
-  const dirs = candidates.filter((name) => !excluded.has(`skills/${name}/`))
-
   const errors = []
+  const dirs = inventory(ROOT)
+  try { checkNames(dirs) } catch (e) { errors.push(e.message) }
+  const tracked = spawnSync('git', ['ls-files', '-z', '--', 'skills/'], { cwd: ROOT, encoding: 'utf8' })
+  if (tracked.status !== 0) throw new Error('Run validation from a git checkout.')
+  for (const file of tracked.stdout.split('\0').filter(Boolean)) {
+    if (file !== 'skills/.npmignore' && !buckets.includes(file.split('/')[1])) {
+      errors.push(`${file}: tracked outside a public skill bucket`)
+    }
+  }
+  const rootIndex = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')
+  const indexes = new Map()
+  for (const bucket of buckets) {
+    const file = path.join(SKILLS_DIR, bucket, 'README.md')
+    if (!fs.existsSync(file)) errors.push(`missing ${rel(file)}`)
+    else indexes.set(bucket, fs.readFileSync(file, 'utf8'))
+  }
   const warnings = []
   let ok = 0
 
-  for (const name of dirs) {
-    const skillMd = path.join(SKILLS_DIR, name, 'SKILL.md')
+  for (const { bucket, name, dir } of dirs) {
+    const skillMd = path.join(dir, 'SKILL.md')
     const label = rel(skillMd)
     if (!fs.existsSync(skillMd)) {
       errors.push(`${label}: directory has no SKILL.md`)
@@ -93,6 +97,13 @@ function main() {
       problems.push(`\`description\` is suspiciously short (< 20 chars) — it drives auto-discovery`)
     }
 
+    if (!indexes.get(bucket)?.includes(`](${name}/SKILL.md)`)) {
+      problems.push(`missing link in skills/${bucket}/README.md`)
+    }
+    const listed = rootIndex.includes(`](skills/${bucket}/${name}/SKILL.md)`)
+    if (listed !== promoted.includes(bucket)) {
+      problems.push(listed ? 'non-promoted skill in root README' : 'missing link in root README')
+    }
     if (problems.length) { for (const p of problems) errors.push(`${label}: ${p}`) }
     else ok++
 

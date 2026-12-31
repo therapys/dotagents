@@ -16,7 +16,12 @@ auth.json
 models-store.json
 sessions/
 
-# Private, project-specific skills — kept local, never published
+# Generated install view, private skills, and local history
+/.linked-skills/
+/skills/private/
+/skills/.trash/
+
+# Legacy private skills may still live outside the buckets
 skills/bilt*/
 skills/verify-tracking/
 skills/sheet-design-system/

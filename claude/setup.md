@@ -2,7 +2,7 @@
 
 Claude Code's config dir (`~/.claude`) holds secrets, sessions, and plugin caches, so it is **not** a git repo. Only the portable parts live here in `dotagents`:
 
-- **Skills** — `~/.claude/skills` is a symlink → `dotagents/skills` (shared with pi).
+- **Skills** — `~/.claude/skills` is a symlink → `dotagents/.linked-skills` (flat per-skill links shared with pi).
 - **Hooks** — versioned copies in `claude/hooks/` and `claude/rules/`.
 - **Plugins / marketplaces** — captured below as a bootstrap list (the plugin *code* is installed on demand into `~/.claude/plugins`, not versioned).
 

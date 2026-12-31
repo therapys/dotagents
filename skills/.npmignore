@@ -1,5 +1,14 @@
 # Root package.json explicitly includes skills/, overriding root ignore rules.
-# Nested exclusions prevent local-only materials from entering npm packages.
+# Only publish public buckets. Flat local skills and synced account data stay out.
+/*
+!/engineering/
+!/design/
+!/productivity/
+!/misc/
+!/in-progress/
+!/deprecated/
+private/
+.trash/
 bilt*/
 verify-tracking/
 sheet-design-system/
