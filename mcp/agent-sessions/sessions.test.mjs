@@ -24,7 +24,7 @@ test('isolated tmux lifecycle with mock coding agent (no model calls)', async (t
   const socket = path.join(dir, 'tmux.sock')
   const bin = path.join(dir, 'bin')
   await fs.mkdir(bin)
-  await fs.writeFile(path.join(bin, 'pi'), `#!${process.execPath}\nimport fs from 'node:fs';\nimport readline from 'node:readline';\nconst prompt = process.argv.at(-1);\nconst report = prompt.match(/write a concise report to (.*result.md),/)[1];\nfs.writeFileSync(report, 'mock result');\nconsole.log('MOCK READY');\nreadline.createInterface({input:process.stdin}).on('line', line => { console.log('RECEIVED:'+line); if(line === 'exit') process.exit(0) });\n`, { mode: 0o700 })
+  await fs.writeFile(path.join(bin, 'pi'), `#!${process.execPath}\nconst fs = require('node:fs');\nconst readline = require('node:readline');\nconst prompt = process.argv.at(-1);\nconst report = prompt.match(/write a concise report to (.*result.md),/)[1];\nfs.writeFileSync(report, 'mock result');\nconsole.log('MOCK READY');\nreadline.createInterface({input:process.stdin}).on('line', line => { console.log('RECEIVED:'+line); if(line === 'exit') process.exit(0) });\n`, { mode: 0o700 })
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` }
   delete env.TMUX
   delete env.TMUX_PANE
