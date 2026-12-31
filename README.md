@@ -47,6 +47,10 @@ from packages. Validation checks only non-ignored skills.
 - `commit` — write a Conventional Commit for staged changes
 - `ship` — dirty tree → branch, commit, push, open PR
 - `autonomous-maintainer` — set up a product, then loop on verified, logged improvements
+- `fix` — reproduce a reported bug, protect the behavior, repair it and replay the original steps
+- `diagnosing-bugs` — isolate a failure or explain what still blocks reproduction, without fixing it
+- `tdd` — test one observable behavior at a time, starting with a failing example
+- `interrogate` — challenge a change with executable counterexamples, without editing the checkout
 - `fix-ci` — find failing PR checks, read logs, apply fixes
 - `get-pr-comments` — fetch and summarize review comments on the active PR
 - `grill-me` / `grilling` — interview and stress-test a plan before writing a spec ([Matt Pocock’s skills](https://github.com/mattpocock/skills))
@@ -67,6 +71,14 @@ from packages. Validation checks only non-ignored skills.
 
 `teach` and `visualize` come from the [`learn`](https://github.com/amosblomqvist/learn)
 system and use the pi extensions and agents below.
+
+### Bug fixes
+
+Try `/fix An explicit limit of zero returns ten rows` in Claude Code or
+`/skill:fix An explicit limit of zero returns ten rows` in pi. Keep the four
+[bug-fix skills](skills/fix/UPSTREAM.md) together: `fix` reads its siblings as
+needed. Use `diagnosing-bugs` for investigation only, or `interrogate` to
+check an existing diff. None of these commands commits or publishes changes.
 
 ## Layout
 
